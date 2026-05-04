@@ -1,0 +1,129 @@
+{% extends 'base.html' %}
+{% load crispy_forms_tags %}
+
+{% block title %}{{ page_title }} — Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="content-entrance">
+<div class="row justify-content-center">
+    <div class="col-lg-7 col-md-9">
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span class="page-icon-badge">
+                    {% if page_title == "Add Expense" %}
+                        <i class="fas fa-plus"></i>
+                    {% else %}
+                        <i class="fas fa-pen-to-square"></i>
+                    {% endif %}
+                </span>
+                <h5 class="mb-0">{{ page_title }}</h5>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" novalidate id="expenseForm">
+                    {% csrf_token %}
+
+                    <!-- Row 1: Category + Amount -->
+                    <div class="form-row-2 mb-3">
+                        <div class="pf-field">
+                            <label class="pf-label">
+                                <i class="fas fa-tags pf-label-icon"></i> Category
+                            </label>
+                            <div class="pf-input-wrap">
+                                <select name="{{ form.category.html_name }}" id="{{ form.category.id_for_label }}" class="pf-select">
+                                    <option value="">Select a category</option>
+                                    {% for val, name in form.category.field.choices %}
+                                        {% if val %}
+                                        <option value="{{ val }}" {% if form.category.value|stringformat:"s" == val|stringformat:"s" %}selected{% endif %}>{{ name }}</option>
+                                        {% endif %}
+                                    {% endfor %}
+                                </select>
+                                <i class="fas fa-chevron-down pf-select-arrow"></i>
+                            </div>
+                            {% if form.category.errors %}
+                            <div class="pf-error"><i class="fas fa-triangle-exclamation"></i> {{ form.category.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+
+                        <div class="pf-field">
+                            <label class="pf-label" for="{{ form.amount.id_for_label }}">
+                                <i class="fas fa-indian-rupee-sign pf-label-icon"></i> Amount
+                            </label>
+                            <div class="pf-input-wrap">
+                                <span class="pf-prefix">₹</span>
+                                <input type="number"
+                                       name="{{ form.amount.html_name }}"
+                                       id="{{ form.amount.id_for_label }}"
+                                       class="pf-input pf-input-prefix"
+                                       step="0.01" min="0.01"
+                                       placeholder="0.00"
+                                       value="{{ form.amount.value|default:'' }}">
+                            </div>
+                            {% if form.amount.errors %}
+                            <div class="pf-error"><i class="fas fa-triangle-exclamation"></i> {{ form.amount.errors.0 }}</div>
+                            {% endif %}
+                        </div>
+                    </div>
+
+                    <!-- Row 2: Date -->
+                    <div class="pf-field mb-3">
+                        <label class="pf-label" for="{{ form.date.id_for_label }}">
+                            <i class="fas fa-calendar pf-label-icon"></i> Date
+                        </label>
+                        <div class="pf-input-wrap">
+                            <input type="date"
+                                   name="{{ form.date.html_name }}"
+                                   id="{{ form.date.id_for_label }}"
+                                   class="pf-input"
+                                   value="{{ form.date.value|default:'' }}">
+                        </div>
+                        {% if form.date.errors %}
+                        <div class="pf-error"><i class="fas fa-triangle-exclamation"></i> {{ form.date.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Row 3: Description -->
+                    <div class="pf-field mb-4">
+                        <label class="pf-label" for="{{ form.description.id_for_label }}">
+                            <i class="fas fa-pencil pf-label-icon"></i> Description
+                        </label>
+                        <div class="pf-input-wrap">
+                            <input type="text"
+                                   name="{{ form.description.html_name }}"
+                                   id="{{ form.description.id_for_label }}"
+                                   class="pf-input"
+                                   placeholder="e.g. Grocery shopping at BigBazaar"
+                                   value="{{ form.description.value|default:'' }}">
+                        </div>
+                        {% if form.description.errors %}
+                        <div class="pf-error"><i class="fas fa-triangle-exclamation"></i> {{ form.description.errors.0 }}</div>
+                        {% endif %}
+                    </div>
+
+                    <!-- Action buttons -->
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-check me-2"></i>
+                            {% if page_title == "Add Expense" %}Add Expense{% else %}Save Changes{% endif %}
+                        </button>
+                        <a href="{% url 'expenses:expense_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-xmark me-1"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- Tips card -->
+        <div class="pf-tips-card mt-3">
+            <i class="fas fa-lightbulb pf-tips-icon"></i>
+            <p class="mb-0">
+                <strong>Tip:</strong> Categorizing expenses helps you track where your money goes and makes your reports more insightful.
+            </p>
+        </div>
+
+    </div>
+</div>
+</div>{# content-entrance #}
+{% endblock %}

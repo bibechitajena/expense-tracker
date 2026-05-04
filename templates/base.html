@@ -1,0 +1,68 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Expense Tracker{% endblock %}</title>
+    
+    <!-- Bootstrap 5 CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{% static 'css/custom.css' %}">
+</head>
+<body>
+    {% if user.is_authenticated %}
+        <div class="container-fluid">
+            <div class="row">
+                <!-- Sidebar -->
+                {% include 'expenses/partials/sidebar.html' %}
+                
+                <!-- Main Content -->
+                <main class="col-md-9 ms-sm-auto col-lg-10 px-md-4">
+                    <!-- Messages -->
+                    {% include 'includes/messages.html' %}
+                    
+                    <!-- Page Header -->
+                    <div class="d-flex justify-content-between flex-wrap flex-md-nowrap align-items-center pt-3 pb-2 mb-3 border-bottom">
+                        <h1 class="h2">{{ page_title }}</h1>
+                        <div class="btn-toolbar mb-2 mb-md-0 d-flex gap-2 align-items-center">
+                            {% block page_actions %}{% endblock %}
+                            <!-- Dark Mode Toggle Button -->
+                            <button id="themeToggle" class="theme-toggle-btn" title="Switch Theme (Ctrl+Shift+D)">
+                                <i class="fas fa-moon"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <!-- Page Content -->
+                    {% block content %}
+                    {% endblock %}
+                </main>
+            </div>
+        </div>
+    {% else %}
+        <!-- Messages for non-authenticated users -->
+        {% include 'includes/messages.html' %}
+        
+        <!-- Page Content for non-authenticated users -->
+        {% block auth_content %}
+        {% endblock %}
+    {% endif %}
+    
+    <!-- Bootstrap 5 JS Bundle -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+    <!-- Chart.js -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <!-- jQuery (optional, for some features) -->
+    <script src="https://code.jquery.com/jquery-3.7.1.min.js"></script>
+    <!-- Theme Toggle Script -->
+    <script src="{% static 'js/theme-toggle.js' %}"></script>
+    <!-- Custom JS -->
+    <script src="{% static 'js/charts.js' %}"></script>
+    
+    {% block extra_js %}{% endblock %}
+</body>
+</html>

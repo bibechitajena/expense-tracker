@@ -1,0 +1,28 @@
+{# partial: category_card.html — included by category_list.html with context variables #}
+<div class="category-card" style="--cat-color:{{ cat_color }}; --cat-bg:{{ cat_bg }};">
+    <div class="category-card-icon">
+        <i class="{{ cat_icon }}"></i>
+    </div>
+    <div class="category-card-info">
+        <div class="category-card-name">{{ category.name }}</div>
+        <div class="category-card-meta">
+            {% if category.expense_count > 0 %}
+                <span><i class="fas fa-receipt"></i> {{ category.expense_count }} expense{% if category.expense_count != 1 %}s{% endif %}</span>
+            {% else %}
+                <span class="text-muted">No expenses yet</span>
+            {% endif %}
+        </div>
+    </div>
+    <div class="category-card-actions">
+        <form method="post" action="{% url 'expenses:category_delete' category.pk %}" class="d-inline">
+            {% csrf_token %}
+            <button type="submit"
+                    class="category-del-btn"
+                    title="{{ category.expense_count|yesno:'Cannot delete — has expenses,Delete category' }}"
+                    onclick="return confirm('Delete category \'{{ category.name }}\'?')"
+                    {% if category.expense_count > 0 %}disabled{% endif %}>
+                <i class="fas fa-trash-can"></i>
+            </button>
+        </form>
+    </div>
+</div>

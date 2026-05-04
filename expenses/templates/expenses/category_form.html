@@ -1,0 +1,66 @@
+{% extends 'base.html' %}
+{% load expense_extras %}
+
+{% block title %}{{ page_title }} — Expense Tracker{% endblock %}
+
+{% block content %}
+<div class="content-entrance">
+<div class="row justify-content-center">
+    <div class="col-lg-5 col-md-7">
+
+        <div class="card">
+            <div class="card-header d-flex align-items-center gap-2">
+                <span class="page-icon-badge">
+                    <i class="fas fa-tag"></i>
+                </span>
+                <h5 class="mb-0">{{ page_title }}</h5>
+            </div>
+
+            <div class="card-body p-4">
+                <form method="post" novalidate>
+                    {% csrf_token %}
+
+                    <div class="pf-field mb-4">
+                        <label class="pf-label" for="{{ form.name.id_for_label }}">
+                            <i class="fas fa-pencil pf-label-icon"></i> Category Name
+                        </label>
+                        <div class="pf-input-wrap">
+                            <input type="text"
+                                   name="{{ form.name.html_name }}"
+                                   id="{{ form.name.id_for_label }}"
+                                   class="pf-input"
+                                   placeholder="e.g. Food, Travel, Entertainment"
+                                   value="{{ form.name.value|default:'' }}"
+                                   autofocus>
+                        </div>
+                        {% if form.name.errors %}
+                        <div class="pf-error"><i class="fas fa-triangle-exclamation"></i> {{ form.name.errors.0 }}</div>
+                        {% endif %}
+                        <div class="pf-hint">Give it a clear name — the app will auto-assign an icon based on the name.</div>
+                    </div>
+
+                    <!-- Suggestion chips -->
+                    <div class="pf-chip-row mb-4">
+                        <span class="pf-chip-label">Quick pick:</span>
+                        {% for suggestion in "Food,Transport,Shopping,Bills,Entertainment,Healthcare,Education,Gym,Rent,Savings"|split:"," %}
+                        <button type="button" class="pf-chip" onclick="document.getElementById('{{ form.name.id_for_label }}').value='{{ suggestion }}'">{{ suggestion }}</button>
+                        {% empty %}
+                        {% endfor %}
+                    </div>
+
+                    <div class="d-flex gap-2">
+                        <button type="submit" class="btn btn-primary flex-grow-1">
+                            <i class="fas fa-check me-2"></i>Save Category
+                        </button>
+                        <a href="{% url 'expenses:category_list' %}" class="btn btn-outline-secondary">
+                            <i class="fas fa-xmark me-1"></i> Cancel
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+    </div>
+</div>
+</div>{# content-entrance #}
+{% endblock %}

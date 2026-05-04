@@ -1,0 +1,84 @@
+{% load static %}
+<nav class="col-md-3 col-lg-2 d-md-block sidebar">
+    <div class="position-sticky pt-0">
+        <!-- Brand Header -->
+        <div class="text-center mb-2">
+            <div class="sidebar-header">
+                <i class="fas fa-wallet fa-2x mb-2"></i>
+                <h5 class="mt-1 mb-1">Expense Tracker</h5>
+                <span class="badge">
+                    <i class="fas fa-user me-1"></i>{{ user.username }}
+                </span>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <ul class="nav flex-column mt-2">
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}"
+                   href="{% url 'expenses:dashboard' %}">
+                    <i class="fas fa-gauge-high"></i> Dashboard
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}"
+                   href="{% url 'expenses:expense_list' %}">
+                    <i class="fas fa-list-ul"></i> All Expenses
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'expense_create' %}active{% endif %}"
+                   href="{% url 'expenses:expense_create' %}">
+                    <i class="fas fa-circle-plus"></i> Add Expense
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'category_list' %}active{% endif %}"
+                   href="{% url 'expenses:category_list' %}">
+                    <i class="fas fa-tags"></i> Categories
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link" href="{% url 'expenses:export_expenses' %}">
+                    <i class="fas fa-file-arrow-down"></i> Export Data
+                </a>
+            </li>
+            <li class="nav-item">
+                <a class="nav-link {% if request.resolver_match.url_name == 'preferences' %}active{% endif %}"
+                   href="{% url 'authentication:preferences' %}">
+                    <i class="fas fa-sliders"></i> Preferences
+                </a>
+            </li>
+
+            <li class="nav-item mt-3">
+                <div class="sidebar-footer mx-2">
+                    <form method="post" action="{% url 'authentication:logout' %}">
+                        {% csrf_token %}
+                        <button type="submit" class="nav-link text-danger border-0 bg-transparent w-100 text-start" style="border-radius:12px; padding:0.7rem 1rem;">
+                            <i class="fas fa-right-from-bracket"></i> Logout
+                        </button>
+                    </form>
+                </div>
+            </li>
+        </ul>
+    </div>
+</nav>
+
+<!-- Mobile Bottom Navigation -->
+<nav class="mobile-bottom-nav d-md-none">
+    <a href="{% url 'expenses:dashboard' %}" class="{% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+        <i class="fas fa-gauge-high"></i> Home
+    </a>
+    <a href="{% url 'expenses:expense_list' %}" class="{% if request.resolver_match.url_name == 'expense_list' %}active{% endif %}">
+        <i class="fas fa-list-ul"></i> List
+    </a>
+    <a href="{% url 'expenses:expense_create' %}" class="mob-nav-add">
+        <i class="fas fa-plus"></i>
+    </a>
+    <a href="{% url 'expenses:category_list' %}" class="{% if request.resolver_match.url_name == 'category_list' %}active{% endif %}">
+        <i class="fas fa-tags"></i> Tags
+    </a>
+    <a href="{% url 'authentication:preferences' %}" class="{% if request.resolver_match.url_name == 'preferences' %}active{% endif %}">
+        <i class="fas fa-sliders"></i> More
+    </a>
+</nav>

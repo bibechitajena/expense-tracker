@@ -1,0 +1,137 @@
+{% extends 'base.html' %}
+{% load expense_extras %}
+{% load crispy_forms_tags %}
+
+{% block title %}Expenses — Expense Tracker{% endblock %}
+
+{% block page_actions %}
+<a href="{% url 'expenses:expense_create' %}" class="btn btn-sm btn-primary">
+    <i class="fas fa-plus me-1"></i> Add Expense
+</a>
+<a href="{% url 'expenses:export_expenses' %}" class="btn btn-sm btn-outline-secondary">
+    <i class="fas fa-file-arrow-down me-1"></i> Export
+</a>
+{% endblock %}
+
+{% block content %}
+<div class="content-entrance">
+
+<!-- Filter Card -->
+<div class="card mb-4">
+    <div class="card-header d-flex align-items-center justify-content-between">
+        <h5 class="mb-0">
+            <span class="page-icon-badge me-2"><i class="fas fa-filter"></i></span>
+            Filter Expenses
+        </h5>
+        <a class="btn btn-sm btn-outline-secondary" data-bs-toggle="collapse" href="#filterCollapse" role="button">
+            <i class="fas fa-chevron-down me-1"></i> Toggle
+        </a>
+    </div>
+    <div class="collapse show" id="filterCollapse">
+        <div class="card-body">
+            <form method="get" class="row g-3 align-items-end">
+                <div class="col-md-4">{{ form.start_date|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.end_date|as_crispy_field }}</div>
+                <div class="col-md-4">{{ form.search|as_crispy_field }}</div>
+                <div class="col-12 d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-magnifying-glass me-1"></i>Apply Filters
+                    </button>
+                    <a href="{% url 'expenses:expense_list' %}" class="btn btn-outline-secondary">
+                        <i class="fas fa-xmark me-1"></i>Clear
+                    </a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Expenses Table -->
+<div class="card">
+    <div class="card-header d-flex justify-content-between align-items-center">
+        <h5 class="mb-0">
+            <span class="page-icon-badge me-2"><i class="fas fa-list-ul"></i></span>
+            All Expenses
+        </h5>
+        <span class="badge" style="background: linear-gradient(135deg,#667eea,#764ba2); font-size:0.85rem; padding:0.5em 1em;">
+            Total: {{ total|currency:currency }}
+        </span>
+    </div>
+    <div class="card-body p-0">
+        {% if expenses %}
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>Date</th>
+                        <th>Category</th>
+                        <th>Description</th>
+                        <th class="text-end">Amount</th>
+                        <th class="text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for expense in expenses %}
+                    <tr>
+                        <td>
+                            <span class="fw-semibold" style="font-size:0.88rem;">{{ expense.date|date:"M d, Y" }}</span>
+                        </td>
+                        <td>
+                            <span class="badge bg-info">
+                                <i class="fas fa-tag me-1"></i>{{ expense.category.name|default:"Uncategorized" }}
+                            </span>
+                        </td>
+                        <td style="max-width:220px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;">
+                            {{ expense.description }}
+                        </td>
+                        <td class="text-end">
+                            <span class="expense-amount text-danger">{{ expense.amount|currency:currency }}</span>
+                        </td>
+                        <td class="text-center">
+                            <a href="{% url 'expenses:expense_update' expense.pk %}" class="btn btn-sm btn-outline-primary me-1" title="Edit">
+                                <i class="fas fa-pen-to-square"></i>
+                            </a>
+                            <form method="post" action="{% url 'expenses:expense_delete' expense.pk %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit"
+                                        class="btn btn-sm btn-outline-danger"
+                                        title="Delete"
+                                        onclick="return confirm('Delete this expense?')">
+                                    <i class="fas fa-trash-can"></i>
+                                </button>
+                            </form>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+                <tfoot>
+                    <tr style="background: linear-gradient(135deg, rgba(102,126,234,0.06), rgba(118,75,162,0.04));">
+                        <th colspan="3" class="text-end" style="color:#667eea; font-size:0.85rem; padding:0.85rem 1rem;">TOTAL</th>
+                        <th class="text-end" style="color:#667eea; font-weight:800; font-size:1rem;">{{ total|currency:currency }}</th>
+                        <th></th>
+                    </tr>
+                </tfoot>
+            </table>
+        </div>
+        {% else %}
+        <div class="empty-state">
+            <div class="empty-state-icon">
+                <i class="fas fa-receipt"></i>
+            </div>
+            <h5>No expenses found</h5>
+            <p>Start tracking by adding your first expense below.</p>
+            <a href="{% url 'expenses:expense_create' %}" class="btn btn-primary">
+                <i class="fas fa-plus me-1"></i>Add First Expense
+            </a>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+</div>{# end content-entrance #}
+
+<!-- Floating Action Button (desktop) -->
+<a href="{% url 'expenses:expense_create' %}" class="fab-add d-none d-md-flex" title="Add Expense">
+    <i class="fas fa-plus"></i>
+</a>
+{% endblock %}
